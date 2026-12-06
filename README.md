@@ -21,7 +21,7 @@
 - A **paid (billing-enabled) Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey).
   Free-tier keys have **no quota for image-generation models** and will return `429`.
   You are billed by Google directly.
-- Supported models: `gemini-3-pro-image` (best quality, default), `gemini-3.1-flash-image` (faster/cheaper), `gemini-2.5-flash-image`.
+- Supported models: `gemini-3.1-flash-image` (default — fast, cheaper, ~15s per page), `gemini-3-pro-image` (best quality, ~20s per page), `gemini-2.5-flash-image`.
 
 ## Usage
 
@@ -55,7 +55,7 @@ Then in the tool open **進階：轉發端點** and enter your relay URL, e.g. `
 
 To restrict who can use your relay, set the `ALLOWED_ORIGINS` environment variable in Netlify (comma-separated), e.g. `https://you.github.io,null` (`null` = the HTML opened from a local file). If unset, any origin is allowed.
 
-Limits: Netlify functions stop after **30 seconds**. `gemini-3-pro-image` usually takes ~20s per page; if you hit timeouts, switch to `gemini-3.1-flash-image` or use smaller images.
+Limits: Netlify functions stop after **30 seconds**. `gemini-3.1-flash-image` takes ~15s and `gemini-3-pro-image` ~20s per page; if you hit timeouts, use smaller images or try again later.
 
 ## Privacy
 

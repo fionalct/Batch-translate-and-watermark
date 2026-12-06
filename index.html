@@ -83,7 +83,6 @@
       <a class="brand" href="https://chameleonatelier.com/"><img src="https://chameleonatelier.com/assets/logo-chameleon-gold.png" alt="Chameleon Atelier logo"><span>Chameleon Atelier</span></a>
       <nav>
         <a href="https://chameleonatelier.com/#products">Products</a>
-        <a href="https://github.com/fionalct/Batch-translate-and-watermark" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
@@ -98,7 +97,7 @@
         <li>需自備<strong>已綁定帳單的付費 Gemini API Key</strong>（<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">在 Google AI Studio 取得</a>）。免費 Key 沒有生圖模型額度，會回傳 429。費用由 Google 直接向你的帳戶收取。</li>
         <li id="privacyNote">你的 Key 只存在你的瀏覽器，請求經轉發節點送往 Google（為了支援香港等 Gemini 未開放地區），<strong>我們不儲存、不記錄你的 Key 或圖片</strong>。</li>
         <li>單張處理時間上限約 30 秒；圖片過大時會自動縮小後再送出。</li>
-        <li id="relayNote" style="display:none">你正在使用本機/GitHub 版，預設直連 Google。香港等地區請改用<a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">線上版</a>。</li>
+        <li id="relayNote" style="display:none">你正在使用下載版，預設直連 Google。香港等地區請改用<a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">線上版</a>。</li>
       </ul>
     </div>
 
@@ -249,7 +248,7 @@
 
   <footer>
     <div class="wrap">
-      <span>© 2025 Chameleon Atelier · <a href="https://github.com/fionalct/Batch-translate-and-watermark" target="_blank" rel="noopener" style="margin-left:0">Open source on GitHub</a></span>
+      <span>© 2025 Chameleon Atelier</span>
       <span><a href="https://chameleonatelier.com/privacy">Privacy Policy</a><a href="https://chameleonatelier.com/terms">Terms of Service</a></span>
     </div>
   </footer>
@@ -257,7 +256,7 @@
   <script>
     const RELAY_URL = 'https://ca-tools-relay.netlify.app';
     const DIRECT_URL = 'https://generativelanguage.googleapis.com';
-    // 轉發節點只接受官網來源；GitHub 下載/本機開啟的副本預設直連 Google
+    // 轉發節點只接受官網來源；下載/本機開啟的副本預設直連 Google
     const ON_SITE = /(^|\.)chameleonatelier\.(com|net)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     const DEFAULT_URL = ON_SITE ? RELAY_URL : DIRECT_URL;
     const API_PREFIX = '/v1beta';
@@ -306,7 +305,7 @@
         $('useRelayBtn').style.display = 'none';
         $('relayNote').style.display = 'list-item';
         $('privacyNote').innerHTML = '你的 Key 只存在你的瀏覽器，請求<strong>直接送往 Google</strong>，不經過任何第三方伺服器。';
-        $('relayHint').innerHTML = '本機/GitHub 版只能直連 Google。香港等 Gemini 未開放地區請使用<a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">線上版</a>，或依 GitHub README 自架 relay 後填入上方端點。';
+        $('relayHint').innerHTML = '下載版只能直連 Google。香港等 Gemini 未開放地區請使用<a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">線上版</a>，或依 README 自架 relay 後填入上方端點。';
         if (baseUrlInput.value.trim() === RELAY_URL) baseUrlInput.value = '';
       }
       if (!baseUrlInput.value.trim()) baseUrlInput.value = DEFAULT_URL;

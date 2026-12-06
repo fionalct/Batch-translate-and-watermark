@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>批次圖片翻譯＋水印 — Batch Translate &amp; Watermark | Chameleon Atelier</title>
-  <meta name="description" content="免費線上工具：用你自己的 Gemini API Key，批次把漫畫/圖片中的文字翻譯成繁體中文並重繪到圖上，可加可拖拉的雙行水印，一鍵打包 ZIP 下載。Free BYOK batch image translator with draggable watermark." />
+  <title>Batch Translate &amp; Watermark — Free BYOK Image Translator | Chameleon Atelier</title>
+  <meta name="description" content="Free online tool: batch-translate text in manga/images with your own Gemini API key, redraw the translation onto the image, add a draggable two-line watermark, and download everything as a ZIP. No signup — your key never leaves your browser." />
   <link rel="canonical" href="https://chameleonatelier.com/tools/batch-translate" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Chameleon Atelier" />
-  <meta property="og:title" content="批次圖片翻譯＋水印 — Batch Translate &amp; Watermark" />
-  <meta property="og:description" content="用自己的 Gemini API Key 批次翻譯圖片文字並加上水印，免安裝、Key 不經我們儲存。" />
+  <meta property="og:title" content="Batch Translate &amp; Watermark — Free BYOK Image Translator" />
+  <meta property="og:description" content="Batch-translate image text with your own Gemini API key and stamp a watermark. No install, your key is never stored by us." />
   <meta property="og:url" content="https://chameleonatelier.com/tools/batch-translate" />
   <meta property="og:image" content="https://chameleonatelier.com/assets/logo-chameleon-gold.png" />
   <link rel="icon" href="https://chameleonatelier.com/assets/logo-chameleon-gold.png" />
@@ -63,7 +63,7 @@
     .drag-stage { position: relative; display: inline-block; max-width: 100%; cursor: grab; user-select: none; touch-action: none; }
     .drag-stage:active { cursor: grabbing; }
     .drag-stage img { display: block; max-width: 100%; max-height: 460px; border-radius: 4px; pointer-events: none; }
-    .wm-overlay { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); transform-origin: center center; pointer-events: none; white-space: nowrap; text-align: center; line-height: 1.25; font-weight: 800; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+    .wm-overlay { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); transform-origin: center center; pointer-events: none; white-space: nowrap; text-align: center; line-height: 1.25; font-weight: 800; font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
     .wm-line1, .wm-line2 { display: block; }
     .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
     footer { border-top: 1px solid var(--border); padding: 22px 0; margin-top: 30px; color: var(--muted); font-size: .85rem; }
@@ -88,160 +88,160 @@
   </header>
 
   <main class="wrap">
-    <h1>批次圖片翻譯 ＋ 可拖拉雙行水印</h1>
-    <p class="lead">Batch Translate &amp; Watermark — 用你自己的 Gemini API Key，把漫畫/圖片裡的文字翻譯後直接重繪到圖上，批次處理、一鍵打包下載。</p>
+    <h1>Batch Image Translation + Draggable Two-Line Watermark</h1>
+    <p class="lead">Batch Translate &amp; Watermark — translate the text in manga/images with your own Gemini API key, redraw it onto the image, process in batches, and download everything in one click.</p>
 
     <div class="notice">
-      <strong>使用前請先看：</strong>
+      <strong>Before you start:</strong>
       <ul>
-        <li>需自備<strong>已綁定帳單的付費 Gemini API Key</strong>（<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">在 Google AI Studio 取得</a>）。免費 Key 沒有生圖模型額度，會回傳 429。費用由 Google 直接向你的帳戶收取。</li>
-        <li id="privacyNote">你的 Key 只存在你的瀏覽器，請求經轉發節點送往 Google（為了支援香港等 Gemini 未開放地區），<strong>我們不儲存、不記錄你的 Key 或圖片</strong>。</li>
-        <li>單張處理時間上限約 30 秒；圖片過大時會自動縮小後再送出。</li>
-        <li id="relayNote" style="display:none">你正在使用下載版，預設直連 Google。香港等地區請改用<a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">線上版</a>。</li>
+        <li>You need a <strong>paid Gemini API key with billing enabled</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one in Google AI Studio</a>). Free keys have no image-generation quota and will return 429. Google bills your account directly.</li>
+        <li id="privacyNote">Your key stays in your browser. Requests go through our relay node to Google (to support regions where Gemini is unavailable, e.g. Hong Kong). <strong>We never store or log your key or images.</strong></li>
+        <li>Each image may take up to ~30 seconds; oversized images are automatically downscaled before sending.</li>
+        <li id="relayNote" style="display:none">You are using the downloaded copy, which connects directly to Google by default. If you are in a region where Gemini is blocked (e.g. Hong Kong), use the <a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">online version</a>.</li>
       </ul>
     </div>
 
     <div class="box">
-      <div class="box-title">一、翻譯設定</div>
+      <div class="box-title">1. Translation Settings</div>
       <div class="row">
         <div>
-          <label for="apiKey">Gemini API Key（付費）</label>
-          <input id="apiKey" type="password" placeholder="貼上付費 API Key" autocomplete="off" />
-          <label class="check-label" style="font-weight:400;font-size:13px;"><input id="rememberKey" type="checkbox" />在這台裝置記住 Key</label>
+          <label for="apiKey">Gemini API Key (paid)</label>
+          <input id="apiKey" type="password" placeholder="Paste your paid API key" autocomplete="off" />
+          <label class="check-label" style="font-weight:400;font-size:13px;"><input id="rememberKey" type="checkbox" />Remember key on this device</label>
         </div>
         <div>
-          <label for="modelName">模型</label>
+          <label for="modelName">Model</label>
           <input id="modelName" type="text" list="modelList" value="gemini-3.1-flash-image" />
           <datalist id="modelList">
-            <option value="gemini-3.1-flash-image">速度快、較便宜（預設）</option>
-            <option value="gemini-3-pro-image">品質最佳、較慢較貴</option>
-            <option value="gemini-2.5-flash-image">舊版、最便宜</option>
+            <option value="gemini-3.1-flash-image">Fast, cheaper (default)</option>
+            <option value="gemini-3-pro-image">Best quality, slower and pricier</option>
+            <option value="gemini-2.5-flash-image">Older generation, cheapest</option>
           </datalist>
         </div>
       </div>
-      <label for="targetLang">目標語言</label>
-      <input id="targetLang" type="text" value="繁體中文" />
-      <label for="promptInput">處理指令（Prompt）</label>
-      <textarea id="promptInput" rows="3">把圖中的日文翻譯成繁體中文，然後替換到附圖上去</textarea>
+      <label for="targetLang">Target language</label>
+      <input id="targetLang" type="text" value="English" />
+      <label for="promptInput">Instruction (Prompt)</label>
+      <textarea id="promptInput" rows="3">Translate the Japanese text in the image to English, then redraw it onto the image</textarea>
 
       <details>
-        <summary>進階：轉發端點</summary>
-        <label for="baseUrl">API 端點</label>
+        <summary>Advanced: API endpoint</summary>
+        <label for="baseUrl">API endpoint</label>
         <input id="baseUrl" type="text" />
         <div class="btn-row" style="margin-top: 8px;">
-          <button type="button" class="ghost" id="useRelayBtn">預設轉發節點（香港等地區可用）</button>
-          <button type="button" class="ghost" id="useDirectBtn">直連 Google（Gemini 開放地區）</button>
+          <button type="button" class="ghost" id="useRelayBtn">Default relay (works in blocked regions)</button>
+          <button type="button" class="ghost" id="useDirectBtn">Connect to Google directly</button>
         </div>
-        <div class="hint" id="relayHint">在 Gemini API 開放地區可直連 Google，速度較快且無 30 秒限制。</div>
+        <div class="hint" id="relayHint">If Gemini is available in your region, connecting directly is faster and has no 30-second limit.</div>
       </details>
     </div>
 
     <div class="box">
-      <div class="box-title">二、雙行水印設定（可在下方預覽圖直接拖拉位置）</div>
+      <div class="box-title">2. Two-Line Watermark (drag it on the preview below)</div>
       <label class="check-label">
         <input id="enableWatermark" type="checkbox" checked />
-        啟用水印（翻譯後自動套用；也可按「僅加水印」先調好位置與樣式）
+        Enable watermark (applied automatically after translation; or use "Watermark only" to fine-tune first)
       </label>
 
       <div class="row">
         <div>
-          <label for="wmLine1">水印第一行文字</label>
-          <input id="wmLine1" type="text" placeholder="例如：譯：你的粉專名稱" />
+          <label for="wmLine1">Watermark line 1</label>
+          <input id="wmLine1" type="text" placeholder="e.g. Translated by YourPage" />
         </div>
         <div>
-          <label for="wmLine2">水印第二行文字（可留空只用一行）</label>
-          <input id="wmLine2" type="text" placeholder="例如：https://www.facebook.com/你的粉專" />
+          <label for="wmLine2">Watermark line 2 (leave empty for one line)</label>
+          <input id="wmLine2" type="text" placeholder="e.g. https://www.facebook.com/yourpage" />
         </div>
       </div>
 
       <div class="row-3">
         <div>
-          <label for="wmSize1Pct">第一行字級（圖寬 %）</label>
+          <label for="wmSize1Pct">Line 1 size (% of image width)</label>
           <input id="wmSize1Pct" type="number" value="3.8" min="1" max="15" step="0.2" />
         </div>
         <div>
-          <label for="wmSize2Pct">第二行字級（圖寬 %）</label>
+          <label for="wmSize2Pct">Line 2 size (% of image width)</label>
           <input id="wmSize2Pct" type="number" value="3.2" min="1" max="15" step="0.2" />
         </div>
         <div>
-          <label for="wmFixedPx">固定字體 px（0 = 依圖寬 %）</label>
+          <label for="wmFixedPx">Fixed font px (0 = use % of width)</label>
           <input id="wmFixedPx" type="number" value="0" min="0" max="200" step="1" />
         </div>
       </div>
 
       <div class="row-3">
         <div>
-          <label for="wmTextColor">水印文字顏色</label>
+          <label for="wmTextColor">Text color</label>
           <input id="wmTextColor" type="color" value="#ffffff" />
         </div>
         <div>
-          <label for="wmStrokeColor">水印描邊顏色</label>
+          <label for="wmStrokeColor">Stroke color</label>
           <input id="wmStrokeColor" type="color" value="#111827" />
         </div>
         <div>
-          <label for="wmAngle">傾斜角度（度）</label>
+          <label for="wmAngle">Tilt angle (degrees)</label>
           <input id="wmAngle" type="number" value="0" min="-45" max="45" step="1" />
         </div>
       </div>
 
       <div class="row-3">
         <div>
-          <label for="wmOpacity">透明度（0.1 ～ 1.0）</label>
+          <label for="wmOpacity">Opacity (0.1 – 1.0)</label>
           <input id="wmOpacity" type="number" value="0.45" min="0.1" max="1" step="0.05" />
         </div>
         <div>
-          <label for="wmStrokeRatio">描邊寬度（字級倍數）</label>
+          <label for="wmStrokeRatio">Stroke width (× font size)</label>
           <input id="wmStrokeRatio" type="number" value="0.16" min="0" max="0.4" step="0.02" />
         </div>
         <div>
-          <label for="wmMode">位置模式</label>
+          <label for="wmMode">Position mode</label>
           <select id="wmMode">
-            <option value="custom" selected>手動拖拉定位（推薦）</option>
-            <option value="center">畫面正中央</option>
-            <option value="tile">斜角滿版平鋪</option>
+            <option value="custom" selected>Manual drag (recommended)</option>
+            <option value="center">Dead center</option>
+            <option value="tile">Tiled diagonal pattern</option>
           </select>
         </div>
       </div>
 
       <div class="row">
         <div>
-          <label for="wmPosX">水平位置 X（%：0 左 ～ 100 右）</label>
+          <label for="wmPosX">Horizontal X (%: 0 left – 100 right)</label>
           <input id="wmPosX" type="range" min="5" max="95" value="50" />
-          <div class="hint">目前 X：<span id="wmPosXVal">50</span>%</div>
+          <div class="hint">Current X: <span id="wmPosXVal">50</span>%</div>
         </div>
         <div>
-          <label for="wmPosY">垂直位置 Y（%：0 上 ～ 100 下）</label>
+          <label for="wmPosY">Vertical Y (%: 0 top – 100 bottom)</label>
           <input id="wmPosY" type="range" min="5" max="95" value="52" />
-          <div class="hint">目前 Y：<span id="wmPosYVal">52</span>%</div>
+          <div class="hint">Current Y: <span id="wmPosYVal">52</span>%</div>
         </div>
       </div>
 
       <div class="drag-wrap">
-        <div id="dragStage" class="drag-stage" title="按住拖拉水印位置">
-          <img id="dragBaseImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='320'%3E%3Crect width='600' height='320' fill='%2317122e'/%3E%3Ctext x='300' y='165' fill='%23a89fc0' font-size='20' text-anchor='middle' font-family='sans-serif'%3E%E9%81%B8%E6%93%87%E5%9C%96%E7%89%87%E5%BE%8C%E5%8F%AF%E5%9C%A8%E6%AD%A4%E7%9B%B4%E6%8E%A5%E6%8B%96%E6%8B%89%E6%B0%B4%E5%8D%B0%E4%BD%8D%E7%BD%AE%3C/text%3E%3C/svg%3E" alt="水印定位預覽" />
+        <div id="dragStage" class="drag-stage" title="Press and drag to position the watermark">
+          <img id="dragBaseImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='320'%3E%3Crect width='600' height='320' fill='%2317122e'/%3E%3Ctext x='300' y='165' fill='%23a89fc0' font-size='20' text-anchor='middle' font-family='sans-serif'%3ESelect%20an%20image%20to%20drag%20the%20watermark%20here%3C/text%3E%3C/svg%3E" alt="Watermark position preview" />
           <div id="wmOverlay" class="wm-overlay">
             <span id="wmOverlayL1" class="wm-line1"></span>
             <span id="wmOverlayL2" class="wm-line2"></span>
           </div>
         </div>
-        <div class="hint">直接在圖片上按住滑鼠或手指拖拉，決定水印位置；「手動拖拉定位」模式會完全照你拖的位置輸出。</div>
+        <div class="hint">Press and drag on the image with your mouse or finger to place the watermark. "Manual drag" mode outputs exactly where you put it.</div>
       </div>
     </div>
 
     <div class="box">
-      <div class="box-title">三、選取圖片與執行</div>
-      <label for="fileInput">選擇圖片（可多選，第一張會載入到上方定位框）</label>
+      <div class="box-title">3. Select Images &amp; Run</div>
+      <label for="fileInput">Choose images (multi-select supported; the first one loads into the preview above)</label>
       <input id="fileInput" type="file" accept="image/*" multiple />
       <div class="btn-row">
-        <button id="startBtn">開始批次翻譯（＋水印）</button>
-        <button id="watermarkOnlyBtn" class="outline">僅加水印（不呼叫 API）</button>
-        <button id="downloadZipBtn" class="outline" disabled>下載全部結果（ZIP）</button>
+        <button id="startBtn">Start batch translate (+ watermark)</button>
+        <button id="watermarkOnlyBtn" class="outline">Watermark only (no API call)</button>
+        <button id="downloadZipBtn" class="outline" disabled>Download all results (ZIP)</button>
       </div>
     </div>
 
     <div class="box">
-      <label>執行紀錄</label>
-      <div id="log">等待開始...</div>
+      <label>Run log</label>
+      <div id="log">Waiting to start...</div>
       <div id="previewGrid" class="grid"></div>
     </div>
   </main>
@@ -256,11 +256,12 @@
   <script>
     const RELAY_URL = 'https://ca-tools-relay.netlify.app';
     const DIRECT_URL = 'https://generativelanguage.googleapis.com';
-    // 轉發節點只接受官網來源；下載/本機開啟的副本預設直連 Google
+    // The relay only accepts requests from the official site; downloaded/local
+    // copies default to connecting directly to Google
     const ON_SITE = /(^|\.)chameleonatelier\.(com|net)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     const DEFAULT_URL = ON_SITE ? RELAY_URL : DIRECT_URL;
     const API_PREFIX = '/v1beta';
-    // relay 請求上限 6MB；base64 4MB ≈ 原檔 3MB，留 JSON 外殼餘裕
+    // relay request cap 6MB; base64 4MB ≈ 3MB source file, leaving room for JSON
     const MAX_B64 = 4 * 1024 * 1024;
     const MAX_SIDE = 2048;
     const SETTINGS_KEY = 'bt_settings_v1';
@@ -300,12 +301,12 @@
         }
         const k = localStorage.getItem(API_KEY_KEY);
         if (k) { $('apiKey').value = k; $('rememberKey').checked = true; }
-      } catch (_) { /* 設定壞掉就用預設值 */ }
+      } catch (_) { /* fall back to defaults if saved settings are corrupt */ }
       if (!ON_SITE) {
         $('useRelayBtn').style.display = 'none';
         $('relayNote').style.display = 'list-item';
-        $('privacyNote').innerHTML = '你的 Key 只存在你的瀏覽器，請求<strong>直接送往 Google</strong>，不經過任何第三方伺服器。';
-        $('relayHint').innerHTML = '下載版只能直連 Google。香港等 Gemini 未開放地區請使用<a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">線上版</a>，或依 README 自架 relay 後填入上方端點。';
+        $('privacyNote').innerHTML = 'Your key stays in your browser. Requests go <strong>directly to Google</strong> with no third-party server in between.';
+        $('relayHint').innerHTML = 'The downloaded copy can only connect directly to Google. If Gemini is blocked in your region (e.g. Hong Kong), use the <a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">online version</a>, or self-host a relay per the README and paste its URL above.';
         if (baseUrlInput.value.trim() === RELAY_URL) baseUrlInput.value = '';
       }
       if (!baseUrlInput.value.trim()) baseUrlInput.value = DEFAULT_URL;
@@ -321,7 +322,7 @@
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
         if ($('rememberKey').checked && $('apiKey').value.trim()) localStorage.setItem(API_KEY_KEY, $('apiKey').value.trim());
         else localStorage.removeItem(API_KEY_KEY);
-      } catch (_) { /* 無痕模式等無法寫入時忽略 */ }
+      } catch (_) { /* ignore when storage is unavailable (private mode etc.) */ }
     }
 
     function hexToRgb(hex, fallback) {
@@ -449,12 +450,12 @@
     $('useRelayBtn').addEventListener('click', () => {
       baseUrlInput.value = RELAY_URL;
       saveSettings();
-      log('已切換至預設轉發節點');
+      log('Switched to the default relay');
     });
     $('useDirectBtn').addEventListener('click', () => {
       baseUrlInput.value = DIRECT_URL;
       saveSettings();
-      log('已切換至直連 Google（香港/中國等未開放地區會失敗）');
+      log('Switched to direct Google connection (fails in regions where Gemini is blocked, e.g. Hong Kong/mainland China)');
     });
 
     $('fileInput').addEventListener('change', (e) => {
@@ -481,13 +482,14 @@
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error('無法讀取圖片'));
+        img.onerror = () => reject(new Error('Failed to load image'));
         img.src = src;
       });
     }
 
-    // 過大的圖先縮到長邊 2048、轉 JPEG：relay 有 6MB 上限，
-    // 圖越小生成越快，也越不容易撞 30 秒逾時
+    // Downscale oversized images to a 2048px long edge and re-encode as JPEG:
+    // the relay caps requests at 6MB, and smaller images generate faster and
+    // are less likely to hit the 30s timeout
     async function prepareImage(file) {
       const mimeType = file.type || 'image/png';
       const b64 = await fileToBase64(file);
@@ -507,7 +509,7 @@
         if (out.length <= MAX_B64) return { data: out, mimeType: 'image/jpeg', resized: true, w: canvas.width, h: canvas.height };
         scale *= 0.8;
       }
-      throw new Error('圖片過大，壓縮後仍超過上限');
+      throw new Error('Image too large — still over the limit after compression');
     }
 
     function drawDualLineBlock(ctx, wm, cx, cy, f1, f2) {
@@ -528,7 +530,7 @@
       const strokeAlpha = Math.min(1, wm.opacity + 0.35);
       for (const [text, size, weight] of [[wm.line1, f1, 900], [wm.line2, f2, 800]]) {
         if (!text) continue;
-        ctx.font = `${weight} ${size}px "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif`;
+        ctx.font = `${weight} ${size}px "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif`;
         if (wm.strokeRatio > 0) {
           ctx.globalAlpha = strokeAlpha;
           ctx.strokeStyle = rgbaString(strokeRgb, 0.95);
@@ -579,21 +581,21 @@
     function friendlyError(err) {
       const code = err && err.code;
       const msg = String((err && err.message) || '');
-      if (code === 429) return '429 配額不足：免費 Key 沒有生圖模型額度，或付費 Key 已達速率上限。請確認 Key 已綁定帳單，稍後再試。';
-      if (/API_KEY_INVALID|API key not valid/i.test(msg)) return 'API Key 無效，請確認是否貼錯。';
-      if (/location is not supported/i.test(msg)) return '你所在地區無法直連 Google，請在「進階」切回預設轉發節點。';
-      if (code === 404) return `找不到模型（404），請確認模型名稱：${msg.slice(0, 160)}`;
-      return `錯誤 ${code || ''}：${msg.slice(0, 240)}`;
+      if (code === 429) return '429 quota exceeded: free keys have no image-model quota, or your paid key hit its rate limit. Make sure billing is enabled and try again later.';
+      if (/API_KEY_INVALID|API key not valid/i.test(msg)) return 'Invalid API key — please check that you pasted it correctly.';
+      if (/location is not supported/i.test(msg)) return 'Google cannot be reached directly from your region — switch back to the default relay under "Advanced".';
+      if (code === 404) return `Model not found (404). Check the model name: ${msg.slice(0, 160)}`;
+      return `Error ${code || ''}: ${msg.slice(0, 240)}`;
     }
 
     async function processOneImage(file, cfg) {
       const prepared = await prepareImage(file);
-      if (prepared.resized) log(`　已自動縮小為 ${prepared.w}×${prepared.h} 再送出`);
+      if (prepared.resized) log(`  Auto-downscaled to ${prepared.w}×${prepared.h} before sending`);
       const body = {
         contents: [{
           role: 'user',
           parts: [
-            { text: `${cfg.prompt}\n目標語言：${cfg.targetLang}` },
+            { text: `${cfg.prompt}\nTarget language: ${cfg.targetLang}` },
             { inlineData: { mimeType: prepared.mimeType, data: prepared.data } }
           ]
         }],
@@ -608,15 +610,16 @@
           body: JSON.stringify(body)
         });
       } catch (e) {
-        throw new Error(`連線失敗（${e.message}）。若使用直連 Google，所在地區可能不支援，請切回預設轉發節點。`);
+        throw new Error(`Connection failed (${e.message}). If using a direct Google connection, your region may not be supported — switch back to the default relay.`);
       }
 
-      // 轉發節點等待上游期間會先送空白保持連線，被 30 秒上限切斷時只剩空白
+      // The relay sends blank keep-alive bytes while waiting on the upstream;
+      // when the 30s cap cuts the connection only blanks remain
       const raw = await res.text();
-      if (!raw.trim()) throw new Error('逾時：30 秒內未完成。可縮小圖片或稍後再試。');
+      if (!raw.trim()) throw new Error('Timed out: not finished within 30 seconds. Try a smaller image or retry later.');
       let json;
       try { json = JSON.parse(raw); } catch (_) {
-        throw new Error(`非預期回應（HTTP ${res.status}）：${raw.trim().slice(0, 200)}`);
+        throw new Error(`Unexpected response (HTTP ${res.status}): ${raw.trim().slice(0, 200)}`);
       }
       if (json.error) throw new Error(friendlyError(json.error));
 
@@ -634,7 +637,7 @@
         if (cand.finishReason && cand.finishReason !== 'STOP') texts.push(`(finishReason: ${cand.finishReason})`);
       }
       if (json.promptFeedback && json.promptFeedback.blockReason) texts.push(`(blocked: ${json.promptFeedback.blockReason})`);
-      throw new Error(`模型沒有回傳圖片。${texts.join(' ').slice(0, 200)}`);
+      throw new Error(`The model returned no image. ${texts.join(' ').slice(0, 200)}`);
     }
 
     function appendPreviewCard(out) {
@@ -649,7 +652,7 @@
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
       dlBtn.className = 'dl-single';
-      dlBtn.textContent = '下載此張';
+      dlBtn.textContent = 'Download this image';
       dlBtn.addEventListener('click', () => downloadBlob(base64ToBlob(out.base64, out.mimeType), out.filename));
       card.append(img, nameDiv, dlBtn);
       previewGrid.appendChild(card);
@@ -663,7 +666,7 @@
 
     startBtn.addEventListener('click', async () => {
       const files = Array.from($('fileInput').files || []);
-      if (!files.length) return alert('請先選擇至少 1 張圖片');
+      if (!files.length) return alert('Please select at least 1 image first');
       const cfg = {
         baseUrl: baseUrlInput.value || DEFAULT_URL,
         model: $('modelName').value || 'gemini-3.1-flash-image',
@@ -672,24 +675,24 @@
         prompt: $('promptInput').value,
         wm: getWatermarkConfig()
       };
-      if (!cfg.apiKey) return alert('請先填入 Gemini API Key');
+      if (!cfg.apiKey) return alert('Please enter your Gemini API key first');
 
       processedFiles = [];
       previewGrid.innerHTML = '';
       setBusy(true);
-      log(`開始批次翻譯共 ${files.length} 張圖片...`);
+      log(`Starting batch translation of ${files.length} image(s)...`);
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         const t0 = Date.now();
-        log(`[${i + 1}/${files.length}] 處理中：${f.name}`);
+        log(`[${i + 1}/${files.length}] Processing: ${f.name}`);
         try {
           const out = await processOneImage(f, cfg);
           processedFiles.push(out);
           appendPreviewCard(out);
-          log(`[${i + 1}/${files.length}] 完成（${((Date.now() - t0) / 1000).toFixed(1)}s）-> ${out.filename}`);
+          log(`[${i + 1}/${files.length}] Done (${((Date.now() - t0) / 1000).toFixed(1)}s) -> ${out.filename}`);
         } catch (err) {
-          log(`[${i + 1}/${files.length}] 失敗（${f.name}）：${err.message}`);
+          log(`[${i + 1}/${files.length}] Failed (${f.name}): ${err.message}`);
         }
         if (i < files.length - 1) await new Promise((r) => setTimeout(r, 1500));
       }
@@ -697,22 +700,22 @@
       setBusy(false);
       if (processedFiles.length > 0) {
         downloadZipBtn.disabled = false;
-        log(`全部完成！成功 ${processedFiles.length}/${files.length} 張，可下載 ZIP 或逐張下載。`);
+        log(`All done! ${processedFiles.length}/${files.length} succeeded — download the ZIP or grab images individually.`);
       } else {
-        log('沒有成功產出圖片，請依上方錯誤訊息檢查 API Key 或模型名稱。');
+        log('No images were produced. Check the API key or model name per the errors above.');
       }
     });
 
     watermarkOnlyBtn.addEventListener('click', async () => {
       const files = Array.from($('fileInput').files || []);
-      if (!files.length) return alert('請先選擇至少 1 張圖片');
+      if (!files.length) return alert('Please select at least 1 image first');
       const wm = { ...getWatermarkConfig(), enabled: true };
-      if (!wm.line1 && !wm.line2) return alert('請至少輸入第一行或第二行水印文字');
+      if (!wm.line1 && !wm.line2) return alert('Enter at least line 1 or line 2 of the watermark text');
 
       processedFiles = [];
       previewGrid.innerHTML = '';
       setBusy(true);
-      log(`開始僅套用水印共 ${files.length} 張圖片...`);
+      log(`Applying watermark to ${files.length} image(s)...`);
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
@@ -722,22 +725,22 @@
           const out = { filename: `${f.name.replace(/\.[^.]+$/, '')}_wm.${ext}`, mimeType: outImg.mimeType, base64: outImg.base64 };
           processedFiles.push(out);
           appendPreviewCard(out);
-          log(`[${i + 1}/${files.length}] 完成 -> ${out.filename}`);
+          log(`[${i + 1}/${files.length}] Done -> ${out.filename}`);
         } catch (err) {
-          log(`[${i + 1}/${files.length}] 失敗（${f.name}）：${err.message}`);
+          log(`[${i + 1}/${files.length}] Failed (${f.name}): ${err.message}`);
         }
       }
 
       setBusy(false);
       if (processedFiles.length > 0) {
         downloadZipBtn.disabled = false;
-        log(`水印處理完成！共 ${processedFiles.length}/${files.length} 張。`);
+        log(`Watermarking complete! ${processedFiles.length}/${files.length} image(s) processed.`);
       }
     });
 
     downloadZipBtn.addEventListener('click', async () => {
       if (!processedFiles.length) return;
-      if (typeof JSZip === 'undefined') return alert('ZIP 元件載入失敗，請逐張下載或重新整理頁面');
+      if (typeof JSZip === 'undefined') return alert('ZIP component failed to load — download images individually or refresh the page');
       const zip = new JSZip();
       for (const item of processedFiles) zip.file(item.filename, item.base64, { base64: true });
       downloadBlob(await zip.generateAsync({ type: 'blob' }), 'translated_images.zip');

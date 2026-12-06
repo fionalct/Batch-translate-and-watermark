@@ -27,7 +27,7 @@
 
 ### Option A — online (easiest)
 
-Open [chameleonatelier.com/tools/batch-translate](https://chameleonatelier.com/tools/batch-translate), paste your key, choose images, click **開始批次翻譯**.
+Open [chameleonatelier.com/tools/batch-translate](https://chameleonatelier.com/tools/batch-translate), paste your key, choose images, click **Start batch translate**.
 
 ### Option B — run locally
 

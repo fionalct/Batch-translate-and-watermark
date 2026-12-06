@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batch Translate &amp; Watermark — Free BYOK Image Translator | Chameleon Atelier</title>
+  <meta name="description" content="Free online tool: batch-translate text in manga/images with your own Gemini API key, redraw the translation onto the image, add a draggable two-line watermark, and download everything as a ZIP. No signup — your key never leaves your browser." />
+  <link rel="canonical" href="https://chameleonatelier.com/tools/batch-translate" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Chameleon Atelier" />
+  <meta property="og:title" content="Batch Translate &amp; Watermark — Free BYOK Image Translator" />
+  <meta property="og:description" content="Batch-translate image text with your own Gemini API key and stamp a watermark. No install, your key is never stored by us." />
+  <meta property="og:url" content="https://chameleonatelier.com/tools/batch-translate" />
+  <meta property="og:image" content="https://chameleonatelier.com/assets/logo-chameleon-gold.png" />
+  <link rel="icon" href="https://chameleonatelier.com/assets/logo-chameleon-gold.png" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #0d0a1a; --bg2: #17122e; --gold: #d4af6a; --gold-bright: #f0d49a;
+      --text: #e8e4f0; --muted: #a89fc0; --border: rgba(212,175,106,.22);
+      --field: #0f0c20;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    a { color: var(--gold-bright); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { border-bottom: 1px solid var(--border); padding: 14px 0; background: rgba(13,10,26,.92); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--gold-bright); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; font-weight: 600; letter-spacing: .5px; }
+    .brand img { width: 34px; height: 34px; }
+    header nav a { color: var(--muted); font-size: .9rem; margin-left: 18px; }
+    h1 { font-family: 'Cormorant Garamond', Georgia, serif; color: var(--gold-bright); font-weight: 600; font-size: 1.9rem; margin: 30px 0 4px; letter-spacing: .5px; }
+    .lead { color: var(--muted); margin: 0 0 18px; }
+    .notice { border: 1px solid var(--border); border-left: 3px solid var(--gold); background: rgba(212,175,106,.06); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; color: var(--text); margin-bottom: 16px; }
+    .notice ul { margin: 6px 0 0; padding-left: 20px; }
+    .box { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; background: var(--bg2); }
+    .box-title { font-size: 16px; font-weight: 700; margin: 0 0 8px 0; color: var(--gold-bright); }
+    label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; font-size: 14px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid rgba(168,159,192,.35); border-radius: 6px; font-size: 14px; background: var(--field); color: var(--text); font-family: inherit; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    input[type="checkbox"] { width: auto; margin-right: 6px; accent-color: var(--gold); }
+    input[type="range"] { padding: 0; accent-color: var(--gold); }
+    input[type="color"] { height: 38px; padding: 3px 6px; cursor: pointer; }
+    .check-label { display: inline-flex; align-items: center; font-weight: 600; margin-top: 10px; cursor: pointer; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button { padding: 10px 18px; border: 1px solid var(--gold); border-radius: 6px; background: var(--gold); color: #14101f; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    button:hover { background: var(--gold-bright); }
+    button:disabled { background: #4b4560; border-color: #4b4560; color: #9a93b0; cursor: not-allowed; }
+    button.outline { background: transparent; color: var(--gold-bright); }
+    button.outline:hover { background: rgba(212,175,106,.12); }
+    button.ghost { background: transparent; color: var(--muted); border-color: rgba(168,159,192,.35); font-size: 13px; padding: 7px 12px; }
+    button.dl-single { width: 100%; margin-top: 6px; padding: 6px 8px; font-size: 12px; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 12px; }
+    #log { background: #07050f; color: #e5e7eb; border: 1px solid rgba(168,159,192,.2); padding: 12px; border-radius: 8px; height: 200px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12.5px; white-space: pre-wrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
+    .card { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--field); font-size: 12px; text-align: center; }
+    .card img { width: 100%; height: 130px; object-fit: contain; background: #07050f; border-radius: 4px; }
+    .card-name { margin-top: 6px; word-break: break-all; color: var(--muted); }
+    .drag-wrap { margin-top: 12px; background: #07050f; border-radius: 8px; padding: 10px; text-align: center; }
+    .drag-stage { position: relative; display: inline-block; max-width: 100%; cursor: grab; user-select: none; touch-action: none; }
+    .drag-stage:active { cursor: grabbing; }
+    .drag-stage img { display: block; max-width: 100%; max-height: 460px; border-radius: 4px; pointer-events: none; }
+    .wm-overlay { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); transform-origin: center center; pointer-events: none; white-space: nowrap; text-align: center; line-height: 1.25; font-weight: 800; font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+    .wm-line1, .wm-line2 { display: block; }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+    footer { border-top: 1px solid var(--border); padding: 22px 0; margin-top: 30px; color: var(--muted); font-size: .85rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--muted); margin-left: 16px; }
+    @media (max-width: 640px) {
+      .row, .row-3 { grid-template-columns: 1fr; gap: 0; }
+      header nav a { margin-left: 10px; font-size: .8rem; }
+      .brand span { font-size: .95rem; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="https://chameleonatelier.com/"><img src="https://chameleonatelier.com/assets/logo-chameleon-gold.png" alt="Chameleon Atelier logo"><span>Chameleon Atelier</span></a>
+      <nav>
+        <a href="https://chameleonatelier.com/#products">Products</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Batch Image Translation + Draggable Two-Line Watermark</h1>
+    <p class="lead">Batch Translate &amp; Watermark — translate the text in manga/images with your own Gemini API key, redraw it onto the image, process in batches, and download everything in one click.</p>
+
+    <div class="notice">
+      <strong>Before you start:</strong>
+      <ul>
+        <li>You need a <strong>paid Gemini API key with billing enabled</strong> (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one in Google AI Studio</a>). Free keys have no image-generation quota and will return 429. Google bills your account directly.</li>
+        <li id="privacyNote">Your key stays in your browser. Requests go through our relay node to Google (to support regions where Gemini is unavailable, e.g. Hong Kong). <strong>We never store or log your key or images.</strong></li>
+        <li>Each image may take up to ~30 seconds; oversized images are automatically downscaled before sending.</li>
+        <li id="relayNote" style="display:none">You are using the downloaded copy, which connects directly to Google by default. If you are in a region where Gemini is blocked (e.g. Hong Kong), use the <a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">online version</a>.</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <div class="box-title">1. Translation Settings</div>
+      <div class="row">
+        <div>
+          <label for="apiKey">Gemini API Key (paid)</label>
+          <input id="apiKey" type="password" placeholder="Paste your paid API key" autocomplete="off" />
+          <label class="check-label" style="font-weight:400;font-size:13px;"><input id="rememberKey" type="checkbox" />Remember key on this device</label>
+        </div>
+        <div>
+          <label for="modelName">Model</label>
+          <input id="modelName" type="text" list="modelList" value="gemini-3.1-flash-image" />
+          <datalist id="modelList">
+            <option value="gemini-3.1-flash-image">Fast, cheaper (default)</option>
+            <option value="gemini-3-pro-image">Best quality, slower and pricier</option>
+            <option value="gemini-2.5-flash-image">Older generation, cheapest</option>
+          </datalist>
+        </div>
+      </div>
+      <label for="targetLang">Target language</label>
+      <input id="targetLang" type="text" value="English" />
+      <label for="promptInput">Instruction (Prompt)</label>
+      <textarea id="promptInput" rows="3">Translate the Japanese text in the image to English, then redraw it onto the image</textarea>
+
+      <details>
+        <summary>Advanced: API endpoint</summary>
+        <label for="baseUrl">API endpoint</label>
+        <input id="baseUrl" type="text" />
+        <div class="btn-row" style="margin-top: 8px;">
+          <button type="button" class="ghost" id="useRelayBtn">Default relay (works in blocked regions)</button>
+          <button type="button" class="ghost" id="useDirectBtn">Connect to Google directly</button>
+        </div>
+        <div class="hint" id="relayHint">If Gemini is available in your region, connecting directly is faster and has no 30-second limit.</div>
+      </details>
+    </div>
+
+    <div class="box">
+      <div class="box-title">2. Two-Line Watermark (drag it on the preview below)</div>
+      <label class="check-label">
+        <input id="enableWatermark" type="checkbox" checked />
+        Enable watermark (applied automatically after translation; or use "Watermark only" to fine-tune first)
+      </label>
+
+      <div class="row">
+        <div>
+          <label for="wmLine1">Watermark line 1</label>
+          <input id="wmLine1" type="text" placeholder="e.g. Translated by YourPage" />
+        </div>
+        <div>
+          <label for="wmLine2">Watermark line 2 (leave empty for one line)</label>
+          <input id="wmLine2" type="text" placeholder="e.g. https://www.facebook.com/yourpage" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="wmSize1Pct">Line 1 size (% of image width)</label>
+          <input id="wmSize1Pct" type="number" value="3.8" min="1" max="15" step="0.2" />
+        </div>
+        <div>
+          <label for="wmSize2Pct">Line 2 size (% of image width)</label>
+          <input id="wmSize2Pct" type="number" value="3.2" min="1" max="15" step="0.2" />
+        </div>
+        <div>
+          <label for="wmFixedPx">Fixed font px (0 = use % of width)</label>
+          <input id="wmFixedPx" type="number" value="0" min="0" max="200" step="1" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="wmTextColor">Text color</label>
+          <input id="wmTextColor" type="color" value="#ffffff" />
+        </div>
+        <div>
+          <label for="wmStrokeColor">Stroke color</label>
+          <input id="wmStrokeColor" type="color" value="#111827" />
+        </div>
+        <div>
+          <label for="wmAngle">Tilt angle (degrees)</label>
+          <input id="wmAngle" type="number" value="0" min="-45" max="45" step="1" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div>
+          <label for="wmOpacity">Opacity (0.1 – 1.0)</label>
+          <input id="wmOpacity" type="number" value="0.45" min="0.1" max="1" step="0.05" />
+        </div>
+        <div>
+          <label for="wmStrokeRatio">Stroke width (× font size)</label>
+          <input id="wmStrokeRatio" type="number" value="0.16" min="0" max="0.4" step="0.02" />
+        </div>
+        <div>
+          <label for="wmMode">Position mode</label>
+          <select id="wmMode">
+            <option value="custom" selected>Manual drag (recommended)</option>
+            <option value="center">Dead center</option>
+            <option value="tile">Tiled diagonal pattern</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="wmPosX">Horizontal X (%: 0 left – 100 right)</label>
+          <input id="wmPosX" type="range" min="5" max="95" value="50" />
+          <div class="hint">Current X: <span id="wmPosXVal">50</span>%</div>
+        </div>
+        <div>
+          <label for="wmPosY">Vertical Y (%: 0 top – 100 bottom)</label>
+          <input id="wmPosY" type="range" min="5" max="95" value="52" />
+          <div class="hint">Current Y: <span id="wmPosYVal">52</span>%</div>
+        </div>
+      </div>
+
+      <div class="drag-wrap">
+        <div id="dragStage" class="drag-stage" title="Press and drag to position the watermark">
+          <img id="dragBaseImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='320'%3E%3Crect width='600' height='320' fill='%2317122e'/%3E%3Ctext x='300' y='165' fill='%23a89fc0' font-size='20' text-anchor='middle' font-family='sans-serif'%3ESelect%20an%20image%20to%20drag%20the%20watermark%20here%3C/text%3E%3C/svg%3E" alt="Watermark position preview" />
+          <div id="wmOverlay" class="wm-overlay">
+            <span id="wmOverlayL1" class="wm-line1"></span>
+            <span id="wmOverlayL2" class="wm-line2"></span>
+          </div>
+        </div>
+        <div class="hint">Press and drag on the image with your mouse or finger to place the watermark. "Manual drag" mode outputs exactly where you put it.</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">3. Select Images &amp; Run</div>
+      <label for="fileInput">Choose images (multi-select supported; the first one loads into the preview above)</label>
+      <input id="fileInput" type="file" accept="image/*" multiple />
+      <div class="btn-row">
+        <button id="startBtn">Start batch translate (+ watermark)</button>
+        <button id="watermarkOnlyBtn" class="outline">Watermark only (no API call)</button>
+        <button id="downloadZipBtn" class="outline" disabled>Download all results (ZIP)</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <label>Run log</label>
+      <div id="log">Waiting to start...</div>
+      <div id="previewGrid" class="grid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2025 Chameleon Atelier</span>
+      <span><a href="https://chameleonatelier.com/privacy">Privacy Policy</a><a href="https://chameleonatelier.com/terms">Terms of Service</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const RELAY_URL = 'https://ca-tools-relay.netlify.app';
+    const DIRECT_URL = 'https://generativelanguage.googleapis.com';
+    // The relay only accepts requests from the official site; downloaded/local
+    // copies default to connecting directly to Google
+    const ON_SITE = /(^|\.)chameleonatelier\.(com|net)$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const DEFAULT_URL = ON_SITE ? RELAY_URL : DIRECT_URL;
+    const API_PREFIX = '/v1beta';
+    // relay request cap 6MB; base64 4MB ≈ 3MB source file, leaving room for JSON
+    const MAX_B64 = 4 * 1024 * 1024;
+    const MAX_SIDE = 2048;
+    const SETTINGS_KEY = 'bt_settings_v1';
+    const API_KEY_KEY = 'bt_api_key';
+    const PERSIST_IDS = ['modelName', 'targetLang', 'promptInput', 'baseUrl', 'enableWatermark', 'wmLine1', 'wmLine2', 'wmSize1Pct', 'wmSize2Pct', 'wmFixedPx', 'wmTextColor', 'wmStrokeColor', 'wmAngle', 'wmOpacity', 'wmStrokeRatio', 'wmMode', 'wmPosX', 'wmPosY'];
+
+    const $ = (id) => document.getElementById(id);
+    const baseUrlInput = $('baseUrl');
+    const logEl = $('log');
+    const previewGrid = $('previewGrid');
+    const startBtn = $('startBtn');
+    const watermarkOnlyBtn = $('watermarkOnlyBtn');
+    const downloadZipBtn = $('downloadZipBtn');
+    const dragStage = $('dragStage');
+    const dragBaseImg = $('dragBaseImg');
+    const wmOverlay = $('wmOverlay');
+    const wmOverlayL1 = $('wmOverlayL1');
+    const wmOverlayL2 = $('wmOverlayL2');
+    const posXInput = $('wmPosX');
+    const posYInput = $('wmPosY');
+
+    let processedFiles = [];
+    let isDragging = false;
+
+    function log(msg) {
+      logEl.textContent += '\n' + msg;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        for (const id of PERSIST_IDS) {
+          if (!(id in s)) continue;
+          const el = $(id);
+          if (el.type === 'checkbox') el.checked = !!s[id]; else el.value = s[id];
+        }
+        const k = localStorage.getItem(API_KEY_KEY);
+        if (k) { $('apiKey').value = k; $('rememberKey').checked = true; }
+      } catch (_) { /* fall back to defaults if saved settings are corrupt */ }
+      if (!ON_SITE) {
+        $('useRelayBtn').style.display = 'none';
+        $('relayNote').style.display = 'list-item';
+        $('privacyNote').innerHTML = 'Your key stays in your browser. Requests go <strong>directly to Google</strong> with no third-party server in between.';
+        $('relayHint').innerHTML = 'The downloaded copy can only connect directly to Google. If Gemini is blocked in your region (e.g. Hong Kong), use the <a href="https://chameleonatelier.com/tools/batch-translate" target="_blank" rel="noopener">online version</a>, or self-host a relay per the README and paste its URL above.';
+        if (baseUrlInput.value.trim() === RELAY_URL) baseUrlInput.value = '';
+      }
+      if (!baseUrlInput.value.trim()) baseUrlInput.value = DEFAULT_URL;
+    }
+
+    function saveSettings() {
+      const s = {};
+      for (const id of PERSIST_IDS) {
+        const el = $(id);
+        s[id] = el.type === 'checkbox' ? el.checked : el.value;
+      }
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+        if ($('rememberKey').checked && $('apiKey').value.trim()) localStorage.setItem(API_KEY_KEY, $('apiKey').value.trim());
+        else localStorage.removeItem(API_KEY_KEY);
+      } catch (_) { /* ignore when storage is unavailable (private mode etc.) */ }
+    }
+
+    function hexToRgb(hex, fallback) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || '').trim());
+      if (!m) return fallback;
+      return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+    }
+
+    function rgbaString(rgb, alpha) {
+      return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Math.min(1, Math.max(0, alpha))})`;
+    }
+
+    function base64ToBlob(base64, mimeType) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType || 'image/png' });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function getWatermarkConfig() {
+      return {
+        enabled: $('enableWatermark').checked,
+        line1: $('wmLine1').value.trim(),
+        line2: $('wmLine2').value.trim(),
+        size1Pct: Math.max(1, Number($('wmSize1Pct').value) || 3.8),
+        size2Pct: Math.max(1, Number($('wmSize2Pct').value) || 3.2),
+        fixedPx: Math.max(0, Number($('wmFixedPx').value) || 0),
+        textColor: $('wmTextColor').value || '#ffffff',
+        strokeColor: $('wmStrokeColor').value || '#111827',
+        angle: Number($('wmAngle').value) || 0,
+        opacity: Math.min(1, Math.max(0.05, Number($('wmOpacity').value) || 0.45)),
+        strokeRatio: Math.max(0, Number($('wmStrokeRatio').value) || 0.16),
+        mode: $('wmMode').value,
+        posX: Number(posXInput.value) / 100,
+        posY: Number(posYInput.value) / 100
+      };
+    }
+
+    function computeFontSizes(wm, width) {
+      if (wm.fixedPx > 0) {
+        const f1 = Math.max(10, Math.round(wm.fixedPx));
+        const f2 = Math.max(10, Math.round(wm.fixedPx * (wm.size2Pct / wm.size1Pct || 0.85)));
+        return { f1, f2 };
+      }
+      return {
+        f1: Math.max(12, Math.round(width * (wm.size1Pct / 100))),
+        f2: Math.max(11, Math.round(width * (wm.size2Pct / 100)))
+      };
+    }
+
+    function syncOverlayPreview() {
+      const wm = getWatermarkConfig();
+      $('wmPosXVal').textContent = posXInput.value;
+      $('wmPosYVal').textContent = posYInput.value;
+
+      wmOverlayL1.textContent = wm.line1;
+      wmOverlayL2.textContent = wm.line2;
+      wmOverlayL2.style.display = wm.line2 ? 'block' : 'none';
+
+      const stageW = dragBaseImg.clientWidth || 600;
+      const natW = dragBaseImg.naturalWidth || stageW;
+      const scaleRatio = natW > 0 ? stageW / natW : 1;
+      const rawSizes = computeFontSizes(wm, natW);
+      const px1 = Math.max(10, Math.round(rawSizes.f1 * scaleRatio));
+      const px2 = Math.max(10, Math.round(rawSizes.f2 * scaleRatio));
+      const stroke1 = Math.max(1.5, px1 * wm.strokeRatio);
+      const stroke2 = Math.max(1.5, px2 * wm.strokeRatio);
+      const textRgb = hexToRgb(wm.textColor, { r: 255, g: 255, b: 255 });
+      const strokeRgb = hexToRgb(wm.strokeColor, { r: 17, g: 24, b: 39 });
+
+      for (const [el, px, st] of [[wmOverlayL1, px1, stroke1], [wmOverlayL2, px2, stroke2]]) {
+        el.style.fontSize = `${px}px`;
+        el.style.color = rgbaString(textRgb, wm.opacity);
+        el.style.webkitTextStroke = `${st}px ${rgbaString(strokeRgb, Math.min(1, wm.opacity + 0.35))}`;
+        el.style.textShadow = `0 2px ${Math.max(3, st * 1.4)}px ${rgbaString(strokeRgb, 0.7)}`;
+      }
+
+      if (wm.mode === 'center') {
+        wmOverlay.style.left = '50%';
+        wmOverlay.style.top = '50%';
+      } else {
+        wmOverlay.style.left = `${posXInput.value}%`;
+        wmOverlay.style.top = `${posYInput.value}%`;
+      }
+      wmOverlay.style.transform = `translate(-50%, -50%) rotate(${wm.angle}deg)`;
+      wmOverlay.style.display = wm.enabled && (wm.line1 || wm.line2) ? 'block' : 'none';
+    }
+
+    PERSIST_IDS.forEach((id) => $(id).addEventListener('input', () => { syncOverlayPreview(); saveSettings(); }));
+    $('rememberKey').addEventListener('change', saveSettings);
+    $('apiKey').addEventListener('input', saveSettings);
+
+    function updatePosFromPointer(clientX, clientY) {
+      const rect = dragBaseImg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const rx = Math.min(0.95, Math.max(0.05, (clientX - rect.left) / rect.width));
+      const ry = Math.min(0.95, Math.max(0.05, (clientY - rect.top) / rect.height));
+      posXInput.value = Math.round(rx * 100);
+      posYInput.value = Math.round(ry * 100);
+      $('wmMode').value = 'custom';
+      syncOverlayPreview();
+    }
+
+    dragStage.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStage.setPointerCapture(e.pointerId);
+      updatePosFromPointer(e.clientX, e.clientY);
+    });
+    dragStage.addEventListener('pointermove', (e) => {
+      if (isDragging) updatePosFromPointer(e.clientX, e.clientY);
+    });
+    const endDrag = () => { if (isDragging) { isDragging = false; saveSettings(); } };
+    dragStage.addEventListener('pointerup', endDrag);
+    dragStage.addEventListener('pointercancel', endDrag);
+
+    $('useRelayBtn').addEventListener('click', () => {
+      baseUrlInput.value = RELAY_URL;
+      saveSettings();
+      log('Switched to the default relay');
+    });
+    $('useDirectBtn').addEventListener('click', () => {
+      baseUrlInput.value = DIRECT_URL;
+      saveSettings();
+      log('Switched to direct Google connection (fails in regions where Gemini is blocked, e.g. Hong Kong/mainland China)');
+    });
+
+    $('fileInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        dragBaseImg.onload = () => syncOverlayPreview();
+        dragBaseImg.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImageFromSrc(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = src;
+      });
+    }
+
+    // Downscale oversized images to a 2048px long edge and re-encode as JPEG:
+    // the relay caps requests at 6MB, and smaller images generate faster and
+    // are less likely to hit the 30s timeout
+    async function prepareImage(file) {
+      const mimeType = file.type || 'image/png';
+      const b64 = await fileToBase64(file);
+      const img = await loadImageFromSrc(`data:${mimeType};base64,${b64}`);
+      const longSide = Math.max(img.naturalWidth, img.naturalHeight);
+      if (b64.length <= MAX_B64 && longSide <= MAX_SIDE) return { data: b64, mimeType, resized: false };
+      let scale = Math.min(1, MAX_SIDE / longSide);
+      const canvas = document.createElement('canvas');
+      for (let i = 0; i < 6; i++) {
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const out = canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+        if (out.length <= MAX_B64) return { data: out, mimeType: 'image/jpeg', resized: true, w: canvas.width, h: canvas.height };
+        scale *= 0.8;
+      }
+      throw new Error('Image too large — still over the limit after compression');
+    }
+
+    function drawDualLineBlock(ctx, wm, cx, cy, f1, f2) {
+      const gap = Math.round(f1 * 0.25);
+      const totalH = (wm.line1 ? f1 : 0) + (wm.line2 ? f2 : 0) + (wm.line1 && wm.line2 ? gap : 0);
+      const textRgb = hexToRgb(wm.textColor, { r: 255, g: 255, b: 255 });
+      const strokeRgb = hexToRgb(wm.strokeColor, { r: 17, g: 24, b: 39 });
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((wm.angle * Math.PI) / 180);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+
+      let curY = -totalH / 2;
+      const strokeAlpha = Math.min(1, wm.opacity + 0.35);
+      for (const [text, size, weight] of [[wm.line1, f1, 900], [wm.line2, f2, 800]]) {
+        if (!text) continue;
+        ctx.font = `${weight} ${size}px "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif`;
+        if (wm.strokeRatio > 0) {
+          ctx.globalAlpha = strokeAlpha;
+          ctx.strokeStyle = rgbaString(strokeRgb, 0.95);
+          ctx.lineWidth = Math.max(2, size * wm.strokeRatio * 1.8);
+          ctx.strokeText(text, 0, curY);
+        }
+        ctx.globalAlpha = wm.opacity;
+        ctx.fillStyle = rgbaString(textRgb, 1);
+        ctx.fillText(text, 0, curY);
+        curY += size + gap;
+      }
+      ctx.restore();
+    }
+
+    async function applyWatermarkToBase64(base64Data, mimeType, wm) {
+      if (!wm.enabled || (!wm.line1 && !wm.line2)) return { base64: base64Data, mimeType };
+
+      const img = await loadImageFromSrc(`data:${mimeType};base64,${base64Data}`);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const { f1, f2 } = computeFontSizes(wm, canvas.width);
+      if (wm.mode === 'tile') {
+        const stepX = Math.max(280, Math.round(canvas.width * 0.55));
+        const stepY = Math.max(160, Math.round((f1 + f2) * 3.2));
+        for (let y = 0; y <= canvas.height + stepY; y += stepY) {
+          for (let x = 0; x <= canvas.width + stepX; x += stepX) drawDualLineBlock(ctx, wm, x, y, f1, f2);
+        }
+      } else if (wm.mode === 'center') {
+        drawDualLineBlock(ctx, wm, canvas.width / 2, canvas.height / 2, f1, f2);
+      } else {
+        drawDualLineBlock(ctx, wm, canvas.width * wm.posX, canvas.height * wm.posY, f1, f2);
+      }
+
+      const outMime = mimeType && mimeType.includes('jpeg') ? 'image/jpeg' : 'image/png';
+      return { base64: canvas.toDataURL(outMime, 0.92).split(',')[1], mimeType: outMime };
+    }
+
+    function buildEndpoint(baseUrl, model) {
+      const cleanBase = baseUrl.trim().replace(/\/+$/, '');
+      const cleanModel = encodeURIComponent(model.trim().replace(/^\/+/, '').replace(/^models\//, ''));
+      return `${cleanBase}${API_PREFIX}/models/${cleanModel}:generateContent`;
+    }
+
+    function friendlyError(err) {
+      const code = err && err.code;
+      const msg = String((err && err.message) || '');
+      if (code === 429) return '429 quota exceeded: free keys have no image-model quota, or your paid key hit its rate limit. Make sure billing is enabled and try again later.';
+      if (/API_KEY_INVALID|API key not valid/i.test(msg)) return 'Invalid API key — please check that you pasted it correctly.';
+      if (/location is not supported/i.test(msg)) return 'Google cannot be reached directly from your region — switch back to the default relay under "Advanced".';
+      if (code === 404) return `Model not found (404). Check the model name: ${msg.slice(0, 160)}`;
+      return `Error ${code || ''}: ${msg.slice(0, 240)}`;
+    }
+
+    async function processOneImage(file, cfg) {
+      const prepared = await prepareImage(file);
+      if (prepared.resized) log(`  Auto-downscaled to ${prepared.w}×${prepared.h} before sending`);
+      const body = {
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: `${cfg.prompt}\nTarget language: ${cfg.targetLang}` },
+            { inlineData: { mimeType: prepared.mimeType, data: prepared.data } }
+          ]
+        }],
+        generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+      };
+
+      let res;
+      try {
+        res = await fetch(buildEndpoint(cfg.baseUrl, cfg.model), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.apiKey },
+          body: JSON.stringify(body)
+        });
+      } catch (e) {
+        throw new Error(`Connection failed (${e.message}). If using a direct Google connection, your region may not be supported — switch back to the default relay.`);
+      }
+
+      // The relay sends blank keep-alive bytes while waiting on the upstream;
+      // when the 30s cap cuts the connection only blanks remain
+      const raw = await res.text();
+      if (!raw.trim()) throw new Error('Timed out: not finished within 30 seconds. Try a smaller image or retry later.');
+      let json;
+      try { json = JSON.parse(raw); } catch (_) {
+        throw new Error(`Unexpected response (HTTP ${res.status}): ${raw.trim().slice(0, 200)}`);
+      }
+      if (json.error) throw new Error(friendlyError(json.error));
+
+      const texts = [];
+      for (const cand of json.candidates || []) {
+        for (const part of (cand.content && cand.content.parts) || []) {
+          if (part.inlineData && part.inlineData.data) {
+            const wmResult = await applyWatermarkToBase64(part.inlineData.data, part.inlineData.mimeType || 'image/png', cfg.wm);
+            const ext = /jpe?g/.test(wmResult.mimeType) ? 'jpg' : 'png';
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            return { filename: `${baseName}_translated${cfg.wm.enabled ? '_wm' : ''}.${ext}`, mimeType: wmResult.mimeType, base64: wmResult.base64 };
+          }
+          if (part.text) texts.push(part.text);
+        }
+        if (cand.finishReason && cand.finishReason !== 'STOP') texts.push(`(finishReason: ${cand.finishReason})`);
+      }
+      if (json.promptFeedback && json.promptFeedback.blockReason) texts.push(`(blocked: ${json.promptFeedback.blockReason})`);
+      throw new Error(`The model returned no image. ${texts.join(' ').slice(0, 200)}`);
+    }
+
+    function appendPreviewCard(out) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const img = document.createElement('img');
+      img.src = `data:${out.mimeType};base64,${out.base64}`;
+      img.alt = out.filename;
+      const nameDiv = document.createElement('div');
+      nameDiv.className = 'card-name';
+      nameDiv.textContent = out.filename;
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = 'dl-single';
+      dlBtn.textContent = 'Download this image';
+      dlBtn.addEventListener('click', () => downloadBlob(base64ToBlob(out.base64, out.mimeType), out.filename));
+      card.append(img, nameDiv, dlBtn);
+      previewGrid.appendChild(card);
+    }
+
+    function setBusy(busy) {
+      startBtn.disabled = busy;
+      watermarkOnlyBtn.disabled = busy;
+      if (busy) downloadZipBtn.disabled = true;
+    }
+
+    startBtn.addEventListener('click', async () => {
+      const files = Array.from($('fileInput').files || []);
+      if (!files.length) return alert('Please select at least 1 image first');
+      const cfg = {
+        baseUrl: baseUrlInput.value || DEFAULT_URL,
+        model: $('modelName').value || 'gemini-3.1-flash-image',
+        apiKey: $('apiKey').value.trim(),
+        targetLang: $('targetLang').value,
+        prompt: $('promptInput').value,
+        wm: getWatermarkConfig()
+      };
+      if (!cfg.apiKey) return alert('Please enter your Gemini API key first');
+
+      processedFiles = [];
+      previewGrid.innerHTML = '';
+      setBusy(true);
+      log(`Starting batch translation of ${files.length} image(s)...`);
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const t0 = Date.now();
+        log(`[${i + 1}/${files.length}] Processing: ${f.name}`);
+        try {
+          const out = await processOneImage(f, cfg);
+          processedFiles.push(out);
+          appendPreviewCard(out);
+          log(`[${i + 1}/${files.length}] Done (${((Date.now() - t0) / 1000).toFixed(1)}s) -> ${out.filename}`);
+        } catch (err) {
+          log(`[${i + 1}/${files.length}] Failed (${f.name}): ${err.message}`);
+        }
+        if (i < files.length - 1) await new Promise((r) => setTimeout(r, 1500));
+      }
+
+      setBusy(false);
+      if (processedFiles.length > 0) {
+        downloadZipBtn.disabled = false;
+        log(`All done! ${processedFiles.length}/${files.length} succeeded — download the ZIP or grab images individually.`);
+      } else {
+        log('No images were produced. Check the API key or model name per the errors above.');
+      }
+    });
+
+    watermarkOnlyBtn.addEventListener('click', async () => {
+      const files = Array.from($('fileInput').files || []);
+      if (!files.length) return alert('Please select at least 1 image first');
+      const wm = { ...getWatermarkConfig(), enabled: true };
+      if (!wm.line1 && !wm.line2) return alert('Enter at least line 1 or line 2 of the watermark text');
+
+      processedFiles = [];
+      previewGrid.innerHTML = '';
+      setBusy(true);
+      log(`Applying watermark to ${files.length} image(s)...`);
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        try {
+          const outImg = await applyWatermarkToBase64(await fileToBase64(f), f.type || 'image/png', wm);
+          const ext = /jpe?g/.test(outImg.mimeType) ? 'jpg' : 'png';
+          const out = { filename: `${f.name.replace(/\.[^.]+$/, '')}_wm.${ext}`, mimeType: outImg.mimeType, base64: outImg.base64 };
+          processedFiles.push(out);
+          appendPreviewCard(out);
+          log(`[${i + 1}/${files.length}] Done -> ${out.filename}`);
+        } catch (err) {
+          log(`[${i + 1}/${files.length}] Failed (${f.name}): ${err.message}`);
+        }
+      }
+
+      setBusy(false);
+      if (processedFiles.length > 0) {
+        downloadZipBtn.disabled = false;
+        log(`Watermarking complete! ${processedFiles.length}/${files.length} image(s) processed.`);
+      }
+    });
+
+    downloadZipBtn.addEventListener('click', async () => {
+      if (!processedFiles.length) return;
+      if (typeof JSZip === 'undefined') return alert('ZIP component failed to load — download images individually or refresh the page');
+      const zip = new JSZip();
+      for (const item of processedFiles) zip.file(item.filename, item.base64, { base64: true });
+      downloadBlob(await zip.generateAsync({ type: 'blob' }), 'translated_images.zip');
+    });
+
+    loadSettings();
+    syncOverlayPreview();
+  </script>
+</body>
+</html>
